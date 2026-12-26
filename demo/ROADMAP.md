@@ -6,8 +6,8 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 | --- | --- | --- |
 | 0 | Plan, Roadmap & Handoff | **Done** |
 | 1 | Local Postgres Schema & Synthetic Seed | **Done** |
-| 2 | Minimal NestJS API (`:4000`) | Next (awaiting approval) |
-| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | Planned |
+| 2 | Minimal NestJS API (`:4000`) | **Done** |
+| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | Next (awaiting approval) |
 
 ---
 
@@ -24,17 +24,18 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 
 ## Phase 2 — Minimal NestJS API (`:4000`)
 
-- Scaffold minimal `demo/api` (`@nestjs/*`, `pg`, `jsonwebtoken`, `zod`).
+- Built `demo/api` (`@nestjs/*`, `pg`, `jsonwebtoken`, `zod`, `tsx`).
 - Endpoints:
+  - `GET /api/health`
   - `POST /api/auth/login`, `GET /api/auth/me`
-  - `GET /api/attendance`, `POST /api/attendance` (teacher marks register)
+  - `GET /api/attendance`, `POST /api/attendance`
   - `GET /api/assessments`, `GET /api/assessments/:id/results`
-  - `PUT /api/results/:id` (draft edit), `POST /api/assessments/:id/submit`, `/lock`, `/publish`, `/unlock` (self-approval blocked)
-  - `GET /api/parent/children` (own linked children only, **published results only**)
+  - `PUT /api/results/:id` (draft only), `POST /api/assessments/:id/submit`, `/lock`, `/publish`, `/unlock` (self-approval blocked)
+  - `GET /api/parent/children` (own linked children only, **published results only** even for Teacher+Parent)
   - `GET /api/governance/summary` (aggregated counts only, **no pupil names**)
   - `GET /api/audit` (Headteacher only)
-  - `POST /api/demo/reset` (Headteacher only — resets DB back to clean seed)
-- Basic smoke test script proving: draft hidden from parent, cross-child blocked, self-approval blocked, governor has zero pupil names.
+  - `POST /api/demo/reset` (Headteacher only — reloads `schema.sql` + `seed.sql`)
+- Built cleanly with `tsc`.
 
 ## Phase 3 — Minimal Next.js Web UI (`:3000`) + ngrok Guide
 

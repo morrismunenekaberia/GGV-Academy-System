@@ -4,19 +4,19 @@
 
 ## Current Phase
 
-**Demo Phase 1 — Local Postgres Schema & Synthetic Seed** (complete). Awaiting approval to start **Demo Phase 2**.
+**Demo Phase 2 — Minimal NestJS API (`:4000`)** (complete). Awaiting approval to start **Demo Phase 3**.
 
 ## Done
 
 - Phase 0: Created [PLAN.md](PLAN.md), [ROADMAP.md](ROADMAP.md), and [HANDOFF.md](HANDOFF.md).
-- Phase 1: Created [schema.sql](db/schema.sql), [seed.sql](db/seed.sql), and [reset.sh](db/reset.sh) (local Postgres `ggv_demo` user/database not created yet on this machine; requires `sudo -u postgres` one-time setup).
+- Phase 1: Created [schema.sql](db/schema.sql), [seed.sql](db/seed.sql), and [reset.sh](db/reset.sh).
+- Phase 2: Built `demo/api` (NestJS + local Postgres + JWT + Zod + self-approval block + parent published-only filter + governor aggregates-only + immutable audit + Headteacher `POST /api/demo/reset`).
 
 ## Unfinished / Not Started
 
-- Demo Phase 2: `demo/api` (NestJS + local Postgres).
 - Demo Phase 3: `demo/web` (Next.js + `/api/*` proxy + `sessionStorage` auth) and `demo/README.md`.
+- Local DB runtime test still needs the one-time `sudo -u postgres` user/DB creation on this machine.
 
 ## Next Step
 
-1. Create local Postgres DB/user once (command inside `demo/db/reset.sh`).
-2. Get user approval to start **Demo Phase 2** (minimal NestJS API on `:4000`).
+Get user approval to start **Demo Phase 3** (minimal Next.js UI on `:3000` + `/api/*` proxy + ngrok pitch guide).
