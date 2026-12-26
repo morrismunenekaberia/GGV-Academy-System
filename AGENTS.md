@@ -1,6 +1,6 @@
 # GGV Academy — Agent Guidelines
 
-School management system for a startup UK primary school (15–20 teachers, 200–300 pupils, ~600 parents). Single-school v1, read-heavy workload, eight roles (multi-role accounts supported).
+School management system for a startup UK primary school (15–20 teachers, 200–300 pupils, ~600 parents). Single-school v1, read-heavy workload, **seven roles** (multi-role accounts supported).
 
 ## Session Workflow
 
@@ -36,7 +36,7 @@ GGV_Acadamy/
 │   │   └── src/
 │   │       ├── common/       # Auth/RBAC/scope guards, audit helper, validation pipes
 │   │       └── modules/      # Domain modules (auth, users, attendance, assessments, etc.)
-│   ├── web/                  # Next.js web app (all 8 role workspaces)
+│   ├── web/                  # Next.js web app (all 7 role workspaces, sidebar nav)
 │   └── mobile/               # Expo React Native app
 ├── packages/                 # (planned)
 │   └── contracts/            # Shared TS types, Zod schemas, role/permission constants
@@ -53,7 +53,8 @@ GGV_Acadamy/
 3. **Use migrations.** Never mutate the database schema manually or via ad-hoc scripts. Every schema change lives in a versioned SQL file under `supabase/migrations/`.
 4. **Test access rules.** Every protected endpoint and data boundary needs automated tests covering allow, deny, cross-child, cross-class, multi-role union, draft-result hiding, and self-approval blocking.
 5. **No real pupil data.** Never commit, seed, paste, or log real pupil, parent, staff, or safeguarding data. Use synthetic fixtures only.
-6. **Results visibility invariant.** Pupil results stay `draft` until published. Parents may read **only** their own linked child's `published` results. Self-approval is blocked on moderated/locked/published transitions.
+6. **Results visibility invariant.** Pupil results follow `draft → submitted → published`. Parents may read **only** their own linked child's `published` results. Only the **Headteacher** approves/publishes results live to parents; self-approval is blocked.
+7. **Attendance & teaching scope.** Only the assigned **class teacher** marks attendance for their homeroom class (Deputy Head is read-only). **Subject teachers** record results for their assigned `(class, subject)` pairs across classes.
 7. **Immutable audit trail.** Security-sensitive actions (role changes, account suspension, child link changes, grade locks/publishes/unlocks, safeguarding access, approvals) append to `audit_logs` and are never updated or deleted.
 8. **Soft delete accounts and core records.** Mark accounts `suspended` and set `deleted_at` rather than hard-deleting audit-linked records.
 

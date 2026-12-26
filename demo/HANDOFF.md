@@ -4,16 +4,21 @@
 
 ## Current Phase
 
-**All 3 demo build phases are complete.** Ready to run live pitch demo once local Postgres user/DB is created.
+**Demo Phase 4 (Docs Updated — Code Awaiting Approval).**
 
-## Done
+## Done (Docs Only in This Turn)
 
-- Phase 0: [PLAN.md](PLAN.md), [ROADMAP.md](ROADMAP.md), [HANDOFF.md](HANDOFF.md).
-- Phase 1: [schema.sql](db/schema.sql), [seed.sql](db/seed.sql), [reset.sh](db/reset.sh).
-- Phase 2: `demo/api` (NestJS + local Postgres + JWT + Zod + self-approval block + published-only parent filter + governor aggregates-only + append-only audit + reset endpoint).
-- Phase 3: `demo/web` (Next.js + `/api/*` proxy + `sessionStorage` per-tab multi-session + all 5 role workspaces + multi-role switcher + 5s auto-refresh) and [README.md](README.md).
+- Updated main project docs (`AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/PERMISSIONS.md`) to:
+  - Remove `governing_board` completely (**7 roles** total).
+  - Simplify results workflow to **`draft → submitted → published`**.
+  - Separate **homeroom class teacher** (attendance) from **subject teacher** (`class + subject` results).
+  - Give **Deputy Head** Headteacher capabilities **except** approving/publishing results live to parents.
+- Updated `demo/PLAN.md`, `demo/ROADMAP.md`, and `demo/HANDOFF.md` with:
+  - 6 synthetic demo accounts (no governor), sidebar navigation menu, `Unmarked` attendance state + "Mark all present", logo branding, inline confirmations, and readable names/timestamps.
+- **No demo code was changed yet.**
 
 ## Unfinished / Next Step
 
-- One-time local Postgres setup (`ggv_demo` user + DB) and end-to-end live check across laptop tabs + 2–3 phones over `ngrok http 3000` (see [README.md](README.md)).
-- Production system under `apps/` stays at Phase 0 (see `docs/HANDOFF.md`) until you get the job and real school requirements.
+1. Discuss any additional pitch features the user wants to include.
+2. On user approval, implement **Demo Phase 4** (`demo/db`, `demo/api`, `demo/web`, `demo/README.md`), rebuild, test, commit, and push.
+3. Also sync remaining minor `governing_board` / `locked` references in `docs/DATA_MODEL.md`, `docs/ROADMAP.md`, and `docs/HANDOFF.md` when approved.

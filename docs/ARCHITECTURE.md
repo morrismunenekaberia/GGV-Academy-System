@@ -2,7 +2,7 @@
 
 ## 1. Context & Design Goals
 
-GGV Academy is a single-school management system for a startup UK primary school (~15–20 teachers, 200–300 pupils, ~600 parents) with **eight role-based workspaces** where one person may hold **several roles**.
+GGV Academy is a single-school management system for a startup UK primary school (~15–20 teachers, 200–300 pupils, ~600 parents) with **seven role-based workspaces** where one person may hold **several roles**. (Governing Board was removed from scope.)
 
 Key architectural drivers:
 
@@ -17,7 +17,7 @@ Key architectural drivers:
 | Layer | Technology | Responsibility |
 | --- | --- | --- |
 | Language | TypeScript (`strict: true`) | Shared contracts, API, web, mobile |
-| Web | Next.js (App Router) | All 8 role workspaces, responsive UI |
+| Web | Next.js (App Router) | All 7 role workspaces (sidebar navigation), responsive UI |
 | Mobile | Expo (React Native) | Classroom teachers (registers, timetable) and parents first |
 | API | NestJS (modular monolith) | Single backend boundary, auth, RBAC, business rules, read facades |
 | Database | Supabase Postgres | Source of truth, constraints, indexes, materialized views, RLS |
@@ -72,10 +72,10 @@ Domain modules live under `apps/api/src/modules/` (created incrementally by road
 | `school-structure` | 2 | Academic years, terms, phases, year groups, classes, subjects, teacher assignments |
 | `pupils` | 2 / 4 | Pupil directory, enrollments, `pupil_guardians` links (Phase 4), TA assignments (Phase 7) |
 | `attendance` | 2 | AM/PM `register_sessions`, `attendance_entries`, daily summaries |
-| `assessments` | 3 | Assessments, grading scales, `pupil_results` workflow, lock/publish/unlock, moderation |
+| `assessments` | 3 | Assessments, grading scales, `pupil_results` (`draft → submitted → published`), moderation, return/unpublish |
 | `parent-portal` | 4 | Read-only facade scoped strictly to linked children (`status = 'published'` results only) |
-| `approvals` | 5 | Cross-domain approval queue (cover, grade unlock, leave, trips, policy sign-off) |
-| `governance` | 5 | Read-only KPIs, attendance trends, safeguarding counts (no PII), board papers |
+| `approvals` | 5 | Cross-domain approval queue (cover, unlock, leave, trips, policy sign-off) |
+| `leadership-reports` | 5 | Whole-school KPIs, attendance trends, safeguarding counts, internal leadership reports (Headteacher & Deputy Head) |
 | `timetable` | 6 | Timetable slots, clash detection, staff absences, cover assignments |
 | `behaviour` | 6 | Behaviour incidents and phase/school summaries |
 | `send` | 7 | SEND register profiles, IEPs/support plans, TA pairings, intervention logs |
@@ -109,18 +109,17 @@ Domain modules live under `apps/api/src/modules/` (created incrementally by road
 
 ```mermaid
 stateDiagram-v2
-  [*] --> draft: Teacher records result
+  [*] --> draft: Subject / Class teacher records result
   draft --> draft: Assigned teacher edits
-  draft --> submitted: Teacher submits class/subject
+  draft --> submitted: Assigned teacher submits class/subject
   submitted --> draft: Phase Leader / Deputy / Head returns (with reason)
-  submitted --> locked: Deputy Head or Headteacher locks (self-approval blocked)
-  locked --> published: Headteacher publishes (self-approval blocked)
-  locked --> draft: Headteacher unlocks (reason + audit log)
-  published --> draft: Headteacher unpublishes (reason + audit log)
+  submitted --> published: Headteacher approves & publishes (self-approval blocked)
+  published --> draft: Headteacher / Deputy unpublishes (reason + audit log)
 ```
 
-- **Parents** never see `draft`, `submitted`, or `locked` rows — only `status = 'published'` for their actively linked child (`pupil_guardians.revoked_at IS NULL AND can_view_academic = true`).
-- **Governing Board** sees aggregated attainment figures only (minimum cell-size suppression recommended in reports to avoid identifying individuals in small cohorts).
+- **Parents** never see `draft` or `submitted` rows — only `status = 'published'` for their actively linked child (`pupil_guardians.revoked_at IS NULL AND can_view_academic = true`).
+- **Deputy Head** shares Headteacher operational oversight (including whole-school views, audit log, and returning/unpublishing with a reason) **except** approving/publishing results live to parents.
+- **Attendance vs. Subject Teaching:** Only the assigned **class teacher** marks attendance for their homeroom class. **Subject teachers** may teach multiple subjects across different classes and record results for those assigned `(class, subject)` pairs.
 - Every transition writes an immutable record to `audit_logs` and updates timestamps/actor IDs atomically in a single DB transaction.
 
 ### 6.2 Attendance Registers (Online-First, Offline Later)
