@@ -7,7 +7,7 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 | 0 | Plan, Roadmap & Handoff | **Done** |
 | 1 | Local Postgres Schema & Synthetic Seed | **Done** |
 | 2 | Minimal NestJS API (`:4000`) | **Done** |
-| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | Next (awaiting approval) |
+| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | **Done** |
 
 ---
 
@@ -18,36 +18,16 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 
 ## Phase 1 — Local Postgres Schema & Synthetic Seed
 
-- Created `demo/db/schema.sql` (7 minimal tables, self-approval `CHECK` constraints, append-only `audit_logs` trigger).
-- Created `demo/db/seed.sql` (7 synthetic users including multi-role `Teacher + Parent`, 12 pupils across 4B & 1A, guardian links, attendance, 1 `published` + 1 `draft` assessment).
-- Created `demo/db/reset.sh` (1-command reset with setup hint).
+- Created `demo/db/schema.sql`, `demo/db/seed.sql`, `demo/db/reset.sh`.
 
 ## Phase 2 — Minimal NestJS API (`:4000`)
 
-- Built `demo/api` (`@nestjs/*`, `pg`, `jsonwebtoken`, `zod`, `tsx`).
-- Endpoints:
-  - `GET /api/health`
-  - `POST /api/auth/login`, `GET /api/auth/me`
-  - `GET /api/attendance`, `POST /api/attendance`
-  - `GET /api/assessments`, `GET /api/assessments/:id/results`
-  - `PUT /api/results/:id` (draft only), `POST /api/assessments/:id/submit`, `/lock`, `/publish`, `/unlock` (self-approval blocked)
-  - `GET /api/parent/children` (own linked children only, **published results only** even for Teacher+Parent)
-  - `GET /api/governance/summary` (aggregated counts only, **no pupil names**)
-  - `GET /api/audit` (Headteacher only)
-  - `POST /api/demo/reset` (Headteacher only — reloads `schema.sql` + `seed.sql`)
-- Built cleanly with `tsc`.
+- Built `demo/api` (NestJS + `pg` + `jsonwebtoken` + `zod`).
 
 ## Phase 3 — Minimal Next.js Web UI (`:3000`) + ngrok Guide
 
-- Scaffold minimal `demo/web` (Next.js App Router + `lucide-react`, matching `preview/` visual palette).
-- `next.config` rewrite: `/api/*` → `http://localhost:4000/api/*` (single ngrok tunnel).
-- `sessionStorage` per-tab auth so 1 laptop runs multiple roles in separate tabs.
-- Clean responsive pages (works on laptop + 2–3 phones):
-  - `/login` (1-click demo role buttons)
-  - Teacher (register + draft results entry + submit)
-  - Deputy Head (attendance overview + grade locking)
-  - Headteacher (publish/unlock + Audit Log + Reset Demo)
-  - Parent (child selector, attendance, **published results only**)
-  - Governing Board (aggregated KPIs only)
-  - Role switcher for multi-role `teacher.parent@demo.ggv`
-- Add `demo/README.md` with exact start commands, `ngrok http 3000`, and a 5-minute pitch script.
+- Built `demo/web` (Next.js App Router + `lucide-react`).
+- Configured `/api/*` proxy rewrite → `http://127.0.0.1:4000/api/*` (single ngrok tunnel).
+- Used `sessionStorage` per-tab auth for multi-session tabs on 1 laptop.
+- Responsive views for Headteacher, Deputy Head, Teacher, Multi-role Teacher+Parent, Parent A/B, and Governing Board (with 5s auto-refresh + Reset Demo).
+- Added [README.md](README.md) with setup steps, `ngrok http 3000`, and 5-minute pitch script.
