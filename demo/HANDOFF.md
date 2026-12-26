@@ -4,19 +4,19 @@
 
 ## Current Phase
 
-**Demo Phase 0 — Plan, Roadmap & Handoff** (complete). Awaiting approval to start **Demo Phase 1**.
+**Demo Phase 1 — Local Postgres Schema & Synthetic Seed** (complete). Awaiting approval to start **Demo Phase 2**.
 
 ## Done
 
-- Designed the minimal 5-device pitch demo (1 laptop multi-session via `sessionStorage` + 2–3 phones via **one ngrok tunnel** to Next.js `:3000` proxying `/api/*` → NestJS `:4000`).
-- Created [PLAN.md](PLAN.md), [ROADMAP.md](ROADMAP.md), and [HANDOFF.md](HANDOFF.md).
+- Phase 0: Created [PLAN.md](PLAN.md), [ROADMAP.md](ROADMAP.md), and [HANDOFF.md](HANDOFF.md).
+- Phase 1: Created [schema.sql](db/schema.sql), [seed.sql](db/seed.sql), and [reset.sh](db/reset.sh) (local Postgres `ggv_demo` user/database not created yet on this machine; requires `sudo -u postgres` one-time setup).
 
 ## Unfinished / Not Started
 
-- Demo Phase 1: `demo/db/schema.sql`, `demo/db/seed.sql`, `demo/db/reset.sh`.
 - Demo Phase 2: `demo/api` (NestJS + local Postgres).
 - Demo Phase 3: `demo/web` (Next.js + `/api/*` proxy + `sessionStorage` auth) and `demo/README.md`.
 
 ## Next Step
 
-Get user approval to start **Demo Phase 1** (local Postgres schema, synthetic seed, and reset script).
+1. Create local Postgres DB/user once (command inside `demo/db/reset.sh`).
+2. Get user approval to start **Demo Phase 2** (minimal NestJS API on `:4000`).

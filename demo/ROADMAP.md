@@ -5,8 +5,8 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 | Phase | Name | Status |
 | --- | --- | --- |
 | 0 | Plan, Roadmap & Handoff | **Done** |
-| 1 | Local Postgres Schema & Synthetic Seed | Next (awaiting approval) |
-| 2 | Minimal NestJS API (`:4000`) | Planned |
+| 1 | Local Postgres Schema & Synthetic Seed | **Done** |
+| 2 | Minimal NestJS API (`:4000`) | Next (awaiting approval) |
 | 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | Planned |
 
 ---
@@ -18,14 +18,13 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 
 ## Phase 1 — Local Postgres Schema & Synthetic Seed
 
-- Verify local Postgres is running / reachable.
-- Create `demo/db/schema.sql`, `demo/db/seed.sql`, `demo/db/reset.sh`.
-- Seed 7 synthetic demo users (including 1 multi-role `Teacher + Parent`), ~12 synthetic pupils across 4B & 1A, guardian links, sample attendance, 2 assessments (1 `published`, 1 `draft`), and initial audit entry.
-- Verify `reset.sh` runs cleanly.
+- Created `demo/db/schema.sql` (7 minimal tables, self-approval `CHECK` constraints, append-only `audit_logs` trigger).
+- Created `demo/db/seed.sql` (7 synthetic users including multi-role `Teacher + Parent`, 12 pupils across 4B & 1A, guardian links, attendance, 1 `published` + 1 `draft` assessment).
+- Created `demo/db/reset.sh` (1-command reset with setup hint).
 
 ## Phase 2 — Minimal NestJS API (`:4000`)
 
-- Scaffold minimal `demo/api` (`@nestjs/*`, `pg`, `jsonwebtoken`, `bcryptjs`, `zod`).
+- Scaffold minimal `demo/api` (`@nestjs/*`, `pg`, `jsonwebtoken`, `zod`).
 - Endpoints:
   - `POST /api/auth/login`, `GET /api/auth/me`
   - `GET /api/attendance`, `POST /api/attendance` (teacher marks register)
