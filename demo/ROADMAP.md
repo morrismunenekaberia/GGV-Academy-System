@@ -5,31 +5,19 @@ Each phase is tiny and stops for approval before the next one begins. Every comp
 | Phase | Name | Status |
 | --- | --- | --- |
 | 0 | Plan, Roadmap & Handoff | **Done** |
-| 1 | Local Postgres Schema & Synthetic Seed | **Done** (needs Phase 4 update) |
-| 2 | Minimal NestJS API (`:4000`) | **Done** (needs Phase 4 update) |
-| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | **Done** (needs Phase 4 update) |
-| 4 | Pitch Revisions: No Governor, 3-Step Results, Subject Teachers, Sidebar UI & Polish | **Next (docs updated; code awaiting approval)** |
+| 1 | Local Postgres Schema & Synthetic Seed | **Done** |
+| 2 | Minimal NestJS API (`:4000`) | **Done** |
+| 3 | Minimal Next.js Web UI (`:3000`) + `/api/*` Proxy + ngrok Guide | **Done** |
+| 4 | Pitch Revisions: No Governor, 3-Step Results, Subject Teachers, Sidebar UI & Extras (#1, #2, #5) | **Done** |
 
 ---
 
-## Phase 4 — Pitch Revisions & Sidebar Polish (Planned)
+## Phase 4 — Pitch Revisions & Sidebar Polish ✅
 
-- Update `demo/db/schema.sql` & `seed.sql`:
-  - Remove `governing_board` user.
-  - Add `homeroom_class` to `users` and new `teacher_assignments(teacher_id, class_name, subject)` table.
-  - Simplify statuses to `draft | submitted | published` (remove `locked`).
-  - Leave 4B attendance **unmarked** by default on seed reset.
-  - Store `actor_name`, `submitted_by/at`, `published_by/at` for human-readable audit & status UI.
-- Update `demo/api`:
-  - Enforce attendance writes for **homeroom class teacher only** (Deputy Head & Headteacher read-only).
-  - Scope results entry/submit to `teacher_assignments` `(class_name, subject)`.
-  - Deputy Head gets Headteacher access (overview, audit log, return/unpublish with reason) **except** `POST /api/assessments/:id/publish` (Headteacher only).
-  - Remove `/api/governance/summary` governor role restriction (rename to `/api/overview/summary` for Head & Deputy).
-  - Add `POST /api/attendance/mark-all-present` helper for class teachers.
-- Update `demo/web`:
-  - Copy `preview/assets/logo.jpg` into `demo/web/public/logo.jpg`.
-  - Add responsive **sidebar navigation menu** (Overview, Attendance, Assessments, My Children, Audit Log, Switch Role, Sign out).
-  - Add visual 3-step pipeline (`Draft → Submitted → Published`) with timestamps & readable staff names.
-  - Show `Unmarked` badge when register is not taken yet + **"Mark all present"** button.
-  - Replace browser `confirm()` popups with clean inline confirmation & reason input for unlock/return.
-- Update `demo/README.md` with revised 6-account pitch script.
+- Removed `governing_board` completely (6 synthetic demo accounts).
+- Separated `homeroom_class` (attendance — **class teacher only**, Head/Deputy read-only) from `teacher_assignments(teacher_id, class_name, subject)` (results across classes).
+- Simplified results workflow to **`draft → submitted → published`**; Deputy Head mirrors Headteacher **except publishing results live to parents**.
+- Added **#1 Parent in-app notification badge** on publish.
+- Added **#2 Class Register Completion Indicator** (`Not taken` / `Partial` / `Taken`) on Head & Deputy Overview, fixing the old "unmarked = present" bug.
+- Added **#5 Return to draft with reason** (inline form, visible banner to teacher).
+- Built responsive **sidebar navigation menu** (collapsible mobile drawer on phones), 3-step pipeline bar (`Draft → Submitted → Published`) with names & timestamps, inline Reset Demo confirmation, and updated [README.md](README.md).

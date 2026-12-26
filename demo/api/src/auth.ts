@@ -6,22 +6,60 @@ import { pool } from './db';
 
 const JWT_SECRET = process.env.JWT_SECRET ?? 'ggv-demo-local-secret';
 
+export interface TeachingAssignment {
+  className: string;
+  subject: string;
+}
+
 export interface AuthUser {
   id: string;
   email: string;
   fullName: string;
   roles: string[];
-  classNames: string[];
+  homeroomClass: string | null;
+  assignments: TeachingAssignment[];
 }
 
 export function hashDemoPassword(password: string): string {
   return createHash('sha256').update(`ggv-demo:${password}`).digest('hex');
 }
 
-export function signToken(user: AuthUser): string {
+export function signToken(user: { id: string; email: string }): string {
   return jwt.sign({ sub: user.id, email: user.email }, JWT_SECRET, {
     expiresIn: '12h',
   });
+}
+
+export async function loadUserById(id: string): Promise<AuthUser | null> {
+  const res = await pool.query<{
+    id: string;
+    email: string;
+    full_name: string;
+    roles: string[];
+    homeroom_class: string | null;
+  }>(
+    `SELECT id, email, full_name, roles, homeroom_class FROM users WHERE id = $1`,
+    [id],
+  );
+  if (res.rowCount === 0) return null;
+  const row = res.rows[0];
+  const aRes = await pool.query<{ class_name: string; subject: string }>(
+    `SELECT class_name, subject FROM teacher_assignments
+     WHERE teacher_id = $1
+     ORDER BY class_name DESC, subject ASC`,
+    [row.id],
+  );
+  return {
+    id: row.id,
+    email: row.email,
+    fullName: row.full_name,
+    roles: row.roles,
+    homeroomClass: row.homeroom_class,
+    assignments: aRes.rows.map((a) => ({
+      className: a.class_name,
+      subject: a.subject,
+    })),
+  };
 }
 
 export async function getAuthUser(req: Request): Promise<AuthUser> {
@@ -39,27 +77,9 @@ export async function getAuthUser(req: Request): Promise<AuthUser> {
   if (!payload.sub) {
     throw new UnauthorizedException('Invalid token payload');
   }
-  const res = await pool.query<{
-    id: string;
-    email: string;
-    full_name: string;
-    roles: string[];
-    class_names: string[];
-  }>(
-    `SELECT id, email, full_name, roles, class_names FROM users WHERE id = $1`,
-    [payload.sub],
-  );
-  if (res.rowCount === 0) {
-    throw new UnauthorizedException('User not found');
-  }
-  const row = res.rows[0];
-  return {
-    id: row.id,
-    email: row.email,
-    fullName: row.full_name,
-    roles: row.roles,
-    classNames: row.class_names,
-  };
+  const user = await loadUserById(payload.sub);
+  if (!user) throw new UnauthorizedException('User not found');
+  return user;
 }
 
 export function hasAnyRole(user: AuthUser, allowed: string[]): boolean {
@@ -68,8 +88,16 @@ export function hasAnyRole(user: AuthUser, allowed: string[]): boolean {
 
 export function requireRole(user: AuthUser, allowed: string[]): void {
   if (!hasAnyRole(user, allowed)) {
-    throw new ForbiddenException(
-      `Requires one of roles: ${allowed.join(', ')}`,
-    );
+    throw new ForbiddenException(`Requires one of roles: ${allowed.join(', ')}`);
   }
+}
+
+export function isAssignedToSubject(
+  user: AuthUser,
+  className: string,
+  subject: string,
+): boolean {
+  return user.assignments.some(
+    (a) => a.className === className && a.subject === subject,
+  );
 }

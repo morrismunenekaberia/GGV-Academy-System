@@ -37,87 +37,97 @@ export default function LoginPage() {
   }
 
   return (
-    <>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <div className="brand">
-            <School size={22} />
-            <div>
-              <strong>GGV Academy</strong>
-              <small>Live Pitch Demo · Synthetic Data Only</small>
-            </div>
+    <main className="login-wrap">
+      <div className="login-hero">
+        <div
+          aria-hidden="true"
+          style={{
+            width: 54,
+            height: 54,
+            borderRadius: 12,
+            background: '#ffffff',
+            color: '#0f2557',
+            display: 'grid',
+            placeItems: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <School size={28} />
+        </div>
+        <div>
+          <h1 style={{ fontSize: 22, fontWeight: 700 }}>GGV Academy</h1>
+          <p style={{ color: '#c8d6ee', fontSize: 13.5, marginTop: 2 }}>
+            Live Pitch Demo · Synthetic Data Only · Multi-Device Ready
+          </p>
+        </div>
+      </div>
+
+      <div className="notice notice-info">
+        <span>
+          <strong>Multi-session on 1 laptop:</strong> Auth is stored per browser tab (<code>sessionStorage</code>), so
+          open Headteacher, Deputy Head, Teacher &amp; Parent in separate tabs simultaneously.
+        </span>
+      </div>
+
+      {error && <div className="notice notice-error">{error}</div>}
+
+      <section className="card">
+        <div className="card-head">
+          <div>
+            <h2>One-click demo sign-in</h2>
+            <p className="muted">Password for all accounts: <code>demo1234</code></p>
           </div>
         </div>
-      </header>
-
-      <main className="container" style={{ maxWidth: 820 }}>
-        <div className="notice notice-info">
-          <span>
-            <strong>Multi-session tip:</strong> Auth is stored per tab (<code>sessionStorage</code>), so you can open
-            Headteacher, Deputy Head, Teacher &amp; Governor in separate tabs on one laptop.
-          </span>
-        </div>
-
-        {error && <div className="notice notice-error">{error}</div>}
-
-        <section className="card">
-          <div className="card-head">
-            <div>
-              <h2>One-click demo sign-in</h2>
-              <p className="muted">All demo accounts use password <code>demo1234</code>.</p>
-            </div>
-          </div>
-          <div className="login-grid">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                className="role-btn"
-                style={{ borderTopColor: acc.accent }}
-                disabled={busy !== null}
-                onClick={() => doLogin(acc.email, 'demo1234')}
-              >
-                <strong>{acc.label}</strong>
-                <span>{acc.note}</span>
-                <span style={{ fontSize: 11, opacity: 0.8 }}>{acc.email}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="card">
-          <div className="card-head">
-            <h2>Manual sign-in</h2>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              doLogin(email, password);
-            }}
-            style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
-          >
-            <input
-              className="input"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              style={{ flex: '1 1 200px' }}
-            />
-            <input
-              className="input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              style={{ flex: '1 1 160px' }}
-            />
-            <button type="submit" className="btn btn-primary" disabled={busy !== null}>
-              <LogIn size={15} /> {busy ? 'Signing in…' : 'Sign in'}
+        <div className="login-grid">
+          {DEMO_ACCOUNTS.map((acc) => (
+            <button
+              key={acc.email}
+              type="button"
+              className="role-btn"
+              style={{ borderTopColor: acc.accent }}
+              disabled={busy !== null}
+              onClick={() => doLogin(acc.email, 'demo1234')}
+            >
+              <strong>{acc.label}</strong>
+              <span>{acc.note}</span>
+              <span style={{ fontSize: 11, opacity: 0.75 }}>{acc.email}</span>
             </button>
-          </form>
-        </section>
-      </main>
-    </>
+          ))}
+        </div>
+      </section>
+
+      <section className="card">
+        <div className="card-head">
+          <h2>Manual sign-in</h2>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            doLogin(email, password);
+          }}
+          style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}
+        >
+          <input
+            className="input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email"
+            style={{ flex: '1 1 200px' }}
+          />
+          <input
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            style={{ flex: '1 1 160px' }}
+          />
+          <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+            <LogIn size={15} /> {busy ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
+      </section>
+    </main>
   );
 }

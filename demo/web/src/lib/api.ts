@@ -1,9 +1,15 @@
+export interface TeachingAssignment {
+  className: string;
+  subject: string;
+}
+
 export interface DemoUser {
   id: string;
   email: string;
   fullName: string;
   roles: string[];
-  classNames: string[];
+  homeroomClass: string | null;
+  assignments: TeachingAssignment[];
 }
 
 const TOKEN_KEY = 'ggv_demo_token';
@@ -44,9 +50,8 @@ export async function apiFetch<T = unknown>(
     'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {}),
   };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const res = await fetch(path, { ...options, headers, cache: 'no-store' });
   const text = await res.text();
   const data = text ? JSON.parse(text) : {};
@@ -65,17 +70,15 @@ export async function apiFetch<T = unknown>(
 export const ROLE_LABELS: Record<string, string> = {
   headteacher: 'Headteacher',
   deputy_head: 'Deputy Head',
-  classroom_teacher: 'Teacher',
-  parent: 'Parent',
-  governing_board: 'Governing Board',
+  classroom_teacher: 'Class / Subject Teacher',
+  parent: 'Parent / Carer',
 };
 
 export const DEMO_ACCOUNTS = [
-  { email: 'head@demo.ggv', label: 'Headteacher', note: 'Publish, unlock, Audit Log, Reset', accent: '#173a7a' },
-  { email: 'deputy@demo.ggv', label: 'Deputy Head', note: 'Attendance & lock grades', accent: '#0f766e' },
-  { email: 'teacher@demo.ggv', label: 'Classroom Teacher', note: '4B register & draft results', accent: '#2563eb' },
-  { email: 'teacher.parent@demo.ggv', label: 'Teacher + Parent', note: 'Multi-role (4B + Maya)', accent: '#6d28d9' },
+  { email: 'head@demo.ggv', label: 'Headteacher', note: 'Whole-school, approve & publish results, audit', accent: '#173a7a' },
+  { email: 'deputy@demo.ggv', label: 'Deputy Head', note: 'Whole-school, audit, return (cannot publish)', accent: '#0f766e' },
+  { email: 'teacher@demo.ggv', label: 'Class Teacher (4B)', note: 'Homeroom 4B · Reading & Maths', accent: '#2563eb' },
+  { email: 'teacher.parent@demo.ggv', label: 'Teacher + Parent', note: 'Homeroom 1A · 4B Science · Maya’s parent', accent: '#6d28d9' },
   { email: 'parent.a@demo.ggv', label: 'Parent A (Patel)', note: 'Amelia (4B) & Noah (1A)', accent: '#9f3a5d' },
   { email: 'parent.b@demo.ggv', label: 'Parent B (Carter)', note: 'Leo (4B) only', accent: '#9f3a5d' },
-  { email: 'governor@demo.ggv', label: 'Governing Board', note: 'Aggregated counts only', accent: '#8a6a2f' },
 ];

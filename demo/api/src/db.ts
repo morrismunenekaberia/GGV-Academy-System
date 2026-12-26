@@ -7,14 +7,15 @@ export const pool = new Pool({
 });
 
 export async function logAudit(
+  actorName: string,
   actorEmail: string,
   actorRoles: string[],
   action: string,
   detail: string,
 ): Promise<void> {
   await pool.query(
-    `INSERT INTO audit_logs (actor_email, actor_roles, action, detail)
-     VALUES ($1, $2, $3, $4)`,
-    [actorEmail, actorRoles, action, detail],
+    `INSERT INTO audit_logs (actor_name, actor_email, actor_roles, action, detail)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [actorName, actorEmail, actorRoles, action, detail],
   );
 }
